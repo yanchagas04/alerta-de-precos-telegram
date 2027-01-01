@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false # permite subir só o banco, para os testes
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/precos
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: precos
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d precos"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:
